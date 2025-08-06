@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "mahmoud",
+      "email": "mahmoud@gmail.com",
+      "password": "mahmoud",
+      "role": "ADMIN",
+      "createdAt": "2025-07-17T00:00:00.000Z",
+      "updatedAt": "2025-07-17T00:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "username": "mohamed",
+      "email": "mohamed@gmail.com",
+      "password": "mohamed",
+      "role": "USER",
+      "createdAt": "2025-07-17T00:00:00.000Z",
+      "updatedAt": "2025-07-17T00:00:00.000Z"
+    }
+  ]
+}

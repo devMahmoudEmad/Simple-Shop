@@ -1,0 +1,45 @@
+<div class="product-card">
+  <div class="product-image">
+    <img [src]="product.thumbnail" [alt]="product.title" />
+  </div>
+
+  <div class="product-content">
+    <h3 class="product-title">{{ product.title }}</h3>
+
+    <div class="product-price">
+      {{ product.price | currency : "EGP" : "symbol" : "1.2-2" }}
+    </div>
+
+    <div class="product-rating">
+      <span class="stars">
+        <span
+          *ngFor="let filled of getStarsArray(); let i = index"
+          class="star"
+          [class.filled]="filled"
+        >
+          ★
+        </span>
+      </span>
+      <span class="rating-text">({{ product.rating }})</span>
+    </div>
+
+    <div class="stock-status" [class]="getStockClass()">
+      {{ getStockText() }}
+    </div>
+
+    <div class="product-actions">
+      <button
+        class="add-to-cart-btn"
+        [disabled]="!isInStock()"
+        (click)="onAddToCart()"
+      >
+        Add to Cart
+      </button>
+
+      <div class="admin-actions" *ngIf="isAdmin">
+        <button class="edit-btn" (click)="onEdit()">Edit</button>
+        <button class="delete-btn" (click)="onDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>

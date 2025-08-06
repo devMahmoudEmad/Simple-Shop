@@ -1,0 +1,350 @@
+<div class="product-management">
+  <!-- <div
+    style="
+      background: #f0f0f0;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+    "
+  >
+    <strong>Debug Info:</strong><br />
+    Total Products: {{ products.length }}<br />
+    Filtered Products: {{ filteredProducts.length }}<br />
+    Categories: {{ categories.length }}<br />
+    Search Term: "{{ searchTerm }}"<br />
+    Selected Category: "{{ selectedCategory }}"
+  </div> -->
+
+  <!-- Header -->
+  <!-- <header class="header">
+    <div class="header-content">
+      <h1>Products Management</h1>
+      <div class="header-actions">
+        <div class="cart-summary">
+          <span class="cart-count">Cart ({{ cartItems.length }})</span>
+          <span class="cart-total"
+            >Total:
+            {{ getCartTotal() | currency : "EGP" : "symbol" : "1.2-2" }}</span
+          >
+          <button
+            class="clear-cart-btn"
+            (click)="clearCart()"
+            *ngIf="cartItems.length > 0"
+          >
+            Clear Cart
+          </button>
+        </div>
+        <button class="logout-btn" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </header> -->
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="search-filters">
+      <input
+        type="text"
+        placeholder="Search products..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+        class="search-input"
+      />
+
+      <select
+        [(ngModel)]="selectedCategory"
+        (change)="onCategoryChange()"
+        class="category-select"
+      >
+        <option value="">All Categories</option>
+        <option *ngFor="let category of categories" [value]="category">
+          {{ category | titlecase }}
+        </option>
+      </select>
+    </div>
+
+    <button
+      class="add-product-btn"
+      (click)="showAddProductForm()"
+      *ngIf="isAdmin"
+    >
+      Add New Product
+    </button>
+  </div>
+
+  <!-- Add/Edit Product Form -->
+  <div
+    class="form-overlay"
+    *ngIf="showAddForm || showEditForm"
+    (click)="showAddForm ? hideAddForm() : hideEditForm()"
+  >
+    <div class="form-modal" (click)="$event.stopPropagation()">
+      <h2>{{ showAddForm ? "Add New Product" : "Edit Product" }}</h2>
+
+      <!-- Add Product Form -->
+      <form *ngIf="showAddForm" (ngSubmit)="addProduct()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Title*</label>
+            <input
+              type="text"
+              [(ngModel)]="newProduct.title"
+              name="title"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Brand*</label>
+            <input
+              type="text"
+              [(ngModel)]="newProduct.brand"
+              name="brand"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Category*</label>
+            <select [(ngModel)]="newProduct.category" name="category" required>
+              <option value="">Select Category</option>
+              <option *ngFor="let category of categories" [value]="category">
+                {{ category | titlecase }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Price (EGP)*</label>
+            <input
+              type="number"
+              [(ngModel)]="newProduct.price"
+              name="price"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Stock*</label>
+            <input
+              type="number"
+              [(ngModel)]="newProduct.stock"
+              name="stock"
+              min="0"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Rating</label>
+            <input
+              type="number"
+              [(ngModel)]="newProduct.rating"
+              name="rating"
+              min="0"
+              max="5"
+              step="0.1"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>SKU</label>
+            <input
+              type="text"
+              [(ngModel)]="newProduct.sku"
+              name="sku"
+              placeholder="Enter SKU"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Discount %</label>
+            <input
+              type="number"
+              [(ngModel)]="newProduct.discountPercentage"
+              name="discountPercentage"
+              min="0"
+              max="100"
+              step="0.1"
+              value="0"
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label>Description*</label>
+            <textarea
+              [(ngModel)]="newProduct.description"
+              name="description"
+              rows="3"
+              required
+              placeholder="Enter product description"
+            ></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Thumbnail URL*</label>
+            <input
+              type="url"
+              [(ngModel)]="newProduct.thumbnail"
+              name="thumbnail"
+              required
+              placeholder="https://example.com/image.jpg"
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="hideAddForm()">
+            Cancel
+          </button>
+          <button type="submit" class="submit-btn">Add Product</button>
+        </div>
+      </form>
+
+      <!-- Edit Product Form -->
+      <form *ngIf="showEditForm && editingProduct" (ngSubmit)="updateProduct()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Title*</label>
+            <input
+              type="text"
+              [(ngModel)]="editingProduct.title"
+              name="editTitle"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Brand*</label>
+            <input
+              type="text"
+              [(ngModel)]="editingProduct.brand"
+              name="editBrand"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Category*</label>
+            <select
+              [(ngModel)]="editingProduct.category"
+              name="editCategory"
+              required
+            >
+              <option value="">Select Category</option>
+              <option *ngFor="let category of categories" [value]="category">
+                {{ category | titlecase }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Price (EGP)*</label>
+            <input
+              type="number"
+              [(ngModel)]="editingProduct.price"
+              name="editPrice"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Stock*</label>
+            <input
+              type="number"
+              [(ngModel)]="editingProduct.stock"
+              name="editStock"
+              min="0"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Rating</label>
+            <input
+              type="number"
+              [(ngModel)]="editingProduct.rating"
+              name="editRating"
+              min="0"
+              max="5"
+              step="0.1"
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label>Description*</label>
+            <textarea
+              [(ngModel)]="editingProduct.description"
+              name="editDescription"
+              rows="3"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Thumbnail URL*</label>
+            <input
+              type="url"
+              [(ngModel)]="editingProduct.thumbnail"
+              name="editThumbnail"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="hideEditForm()">
+            Cancel
+          </button>
+          <button type="submit" class="submit-btn">Update Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart Items -->
+  <!-- <div class="cart-section" *ngIf="cartItems.length > 0">
+    <h3>Shopping Cart</h3>
+    <div class="cart-items">
+      <div class="cart-item" *ngFor="let item of cartItems">
+        <img
+          [src]="item.thumbnail"
+          [alt]="item.title"
+          class="cart-item-image"
+        />
+        <div class="cart-item-details">
+          <h4>{{ item.title }}</h4>
+          <p class="cart-item-price">
+            {{ item.price | currency : "EGP" : "symbol" : "1.2-2" }}
+          </p>
+        </div>
+        <button class="remove-btn" (click)="removeFromCart(item.id)">
+          Remove
+        </button>
+      </div>
+    </div>
+  </div> -->
+
+  <!-- Products Grid -->
+  <div class="products-section">
+    <h3>Products ({{ filteredProducts.length }})</h3>
+    <div class="products-grid">
+      <app-product-card
+        *ngFor="let product of filteredProducts"
+        [product]="product"
+        [isAdmin]="isAdmin"
+        (addToCart)="onAddToCart($event)"
+        (editProduct)="onEditProduct($event)"
+        (deleteProduct)="onDeleteProduct($event)"
+      >
+      </app-product-card>
+    </div>
+
+    <div class="no-products" *ngIf="filteredProducts.length === 0">
+      <p>No products found matching your criteria.</p>
+    </div>
+  </div>
+</div>
